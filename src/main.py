@@ -1,15 +1,21 @@
 import os
 import shutil
+import sys
 
 from textnode import TextNode, TextType
 from generate_page import generate_page
 
 
 def main():
-    root_file_path = "/Users/Personal/course/ssg"
-    dir_path_static = f'{root_file_path}/static'
-    dir_path_content = f'{root_file_path}/content'
-    dir_path_public = f'{root_file_path}/public'
+    if len(sys.argv) > 1:
+        basepath = sys.argv[1]
+    else:
+        basepath = '/'
+    
+    dir_path_static = f'./static'
+    dir_path_content = f'./content'
+    dir_path_public = f'./docs'
+    dir_path_template = f'./template.html'
 
     #clean public dir
     clear_directory(dir_path_public)
@@ -18,7 +24,7 @@ def main():
     copy_static(dir_path_static, dir_path_public)
 
     #copy dirs and fiiles from content to public
-    copy_content_dirs(dir_path_content, dir_path_public)
+    copy_content_dirs(dir_path_content, dir_path_template, dir_path_public, basepath)
 
 
 
@@ -51,7 +57,7 @@ def copy_static(source, destination):
             copy_static(item_path, new_destination)
 
 
-def copy_content_dirs(source, destination):
+def copy_content_dirs(source, template, destination, basepath):
     if not os.path.exists(source):
         raise Exception("source does not exist")
 
@@ -65,11 +71,11 @@ def copy_content_dirs(source, destination):
             if os.path.isfile(item_path) and item_path.endswith('.md'):
                 new_file = item[:-3] + '.html'
                 dest_path = f"{destination}/{new_file}"
-                generate_page(item_path, 'template.html', dest_path)
+                generate_page(item_path, template, dest_path, basepath)
             else:
                 new_destination = f"{destination}/{item}"
                 os.mkdir(new_destination)
-                copy_content_dirs(item_path, new_destination)
+                copy_content_dirs(item_path, template, new_destination, basepath)
 
 
 main()
